@@ -2,15 +2,16 @@
 # Placez votre main dans le carré vert ; la lettre reconnue s'affiche à l'écran.
 import cv2
 import numpy as np
-from collections import deque, Counter
+from collections import deque
 from tensorflow import keras
 
-CHEMIN_MODELE = "models/modele_final_perso.keras"
+CHEMIN_MODELE = "models/modele_final_perso2.keras"
 CHEMIN_CLASSES = "models/classes.npy"
 TAILLE = 64                 # taille d'image attendue par le modèle
 COTE_CARRE = 300            # taille du carré vert (en pixels)
 SEUIL_CONFIANCE = 0.70      # en dessous, on affiche "?"
-NB_IMAGES_LISSAGE = 7       # nombre d'images utilisées pour stabiliser la lettre
+NB_IMAGES_LISSAGE = 10      # nombre d'images utilisées pour lisser les probabilités
+NB_IMAGES_CHANGEMENT = 8    # images consécutives nécessaires avant de changer de lettre
 
 # Chargement du modèle et de la liste des lettres
 modele = keras.models.load_model(CHEMIN_MODELE)
@@ -20,7 +21,10 @@ camera = cv2.VideoCapture(0)
 if not camera.isOpened():
     raise SystemExit("Impossible d'ouvrir la webcam.")
 
-historique = deque(maxlen=NB_IMAGES_LISSAGE)   # dernières prédictions
+historique = deque(maxlen=NB_IMAGES_LISSAGE)   # dernières probabilités
+lettre_affichee = "?"
+candidate_precedente = "?"
+compteur_changement = 0
 
 while True:
     ok, image = camera.read()
@@ -39,13 +43,26 @@ while True:
     zone = cv2.resize(zone, (TAILLE, TAILLE))
     entree = np.expand_dims(zone.astype("float32"), axis=0)   # le modèle normalise lui-même
 
-    # Prédiction : probabilité pour chaque lettre
+        # Prédiction : probabilité pour chaque lettre, moyennée sur les dernières images
     probas = modele(entree, training=False).numpy()[0]
-    indice = int(np.argmax(probas))
-    confiance = float(probas[indice])
+    historique.append(probas)
+    moyenne = np.mean(historique, axis=0)
+    indice = int(np.argmax(moyenne))
+    confiance = float(moyenne[indice])
+    candidate = classes[indice] if confiance >= SEUIL_CONFIANCE else "?"
 
-    historique.append(classes[indice] if confiance >= SEUIL_CONFIANCE else "?")
-    lettre = Counter(historique).most_common(1)[0][0]   # vote majoritaire
+    # La lettre affichée ne change que si la nouvelle lettre revient plusieurs fois de suite
+    if candidate == lettre_affichee:
+        compteur_changement = 0
+    elif candidate == candidate_precedente:
+        compteur_changement += 1
+    else:
+        compteur_changement = 1
+    candidate_precedente = candidate
+    if compteur_changement >= NB_IMAGES_CHANGEMENT:
+        lettre_affichee = candidate
+        compteur_changement = 0
+    lettre = lettre_affichee
 
     # Affichage
     cv2.rectangle(image, (x1, y1), (x2, y2), (0, 255, 0), 2)
