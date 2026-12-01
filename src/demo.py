@@ -5,7 +5,7 @@ import numpy as np
 from collections import deque, Counter
 from tensorflow import keras
 
-CHEMIN_MODELE = "models/modele_final.keras"
+CHEMIN_MODELE = "models/modele_final_perso.keras"
 CHEMIN_CLASSES = "models/classes.npy"
 TAILLE = 64                 # taille d'image attendue par le modèle
 COTE_CARRE = 300            # taille du carré vert (en pixels)
