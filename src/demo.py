@@ -5,11 +5,11 @@ import numpy as np
 from collections import deque
 from tensorflow import keras
 
-CHEMIN_MODELE = "models/modele_final_perso2.keras"
+CHEMIN_MODELE = "models/modele_final_perso3.keras"
 CHEMIN_CLASSES = "models/classes.npy"
 TAILLE = 64                 # taille d'image attendue par le modèle
 COTE_CARRE = 300            # taille du carré vert (en pixels)
-SEUIL_CONFIANCE = 0.70      # en dessous, on affiche "?"
+SEUIL_CONFIANCE = 0.50      # en dessous, on affiche "?"
 NB_IMAGES_LISSAGE = 10      # nombre d'images utilisées pour lisser les probabilités
 NB_IMAGES_CHANGEMENT = 8    # images consécutives nécessaires avant de changer de lettre
 
@@ -50,6 +50,12 @@ while True:
     indice = int(np.argmax(moyenne))
     confiance = float(moyenne[indice])
     candidate = classes[indice] if confiance >= SEUIL_CONFIANCE else "?"
+
+        # Affichage des 3 meilleures hypothèses (utile pour comprendre les confusions)
+    top3 = np.argsort(moyenne)[::-1][:3]
+    texte_top3 = " | ".join(f"{classes[i]} {moyenne[i]:.0%}" for i in top3)
+    cv2.putText(image, texte_top3, (20, 130),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
 
     # La lettre affichée ne change que si la nouvelle lettre revient plusieurs fois de suite
     if candidate == lettre_affichee:
