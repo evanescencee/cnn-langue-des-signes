@@ -228,3 +228,6 @@ data_perso
 data/
 *.keras
 *.h5
+!models/*.keras
+
+
