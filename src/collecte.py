@@ -9,7 +9,7 @@ import cv2
 
 TAILLE = 64
 COTE_CARRE = 300            # même taille que dans demo.py
-DOSSIER = "data_perso2"
+DOSSIER = "data_perso3"      # dossier où seront enregistrées les images
 UNE_IMAGE_SUR = 3           # on enregistre une image sur 3 pour varier les poses
 SPECIALES = {ord("0"): "nothing", ord("1"): "del", ord("2"): "space"}
 
