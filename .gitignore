@@ -223,6 +223,11 @@ __marimo__/
 .streamlit/secrets.toml
 
 data_perso
+<<<<<<< HEAD
+data_perso2/
+data_perso3/
+*.zip
+=======
 
 .venv/
 data/
@@ -231,3 +236,4 @@ data/
 !models/*.keras
 
 
+>>>>>>> origin/main
