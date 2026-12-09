@@ -223,17 +223,14 @@ __marimo__/
 .streamlit/secrets.toml
 
 data_perso
-<<<<<<< HEAD
 data_perso2/
 data_perso3/
 *.zip
-=======
+apercu.png
 
 .venv/
+.venv-test/
 data/
 *.keras
 *.h5
 !models/*.keras
-
-
->>>>>>> origin/main
